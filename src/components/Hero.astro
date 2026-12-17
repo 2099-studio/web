@@ -46,10 +46,10 @@ const marqueeItems = Array.from({ length: 6 });
     <div class="hero__inner container">
       <div class="hero__copy" data-hero-title>
         <h1 class="hero__title" id="hero-title">
-          {titleLines.map((line) => <span class="hero__title-line">{line}</span>)}
+          {titleLines.map((line, i) => <>{i > 0 && ' '}<span class="hero__title-line">{line}</span></>)}
         </h1>
         <p class="hero__lead" data-hero-content>
-          {leadLines.map((line) => <span class="hero__lead-line">{line}</span>)}
+          {leadLines.map((line, i) => <>{i > 0 && ' '}<span class="hero__lead-line">{line}</span></>)}
         </p>
       </div>
 
