@@ -129,42 +129,35 @@ const enUrl = `${siteUrl}${localePath('en', '', baseUrl)}`;
 
   .cursor-root {
     position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 2147483647;
-    overflow: visible;
-  }
-
-  .cursor-dot,
-  .cursor-ring {
-    position: absolute;
     top: 0;
     left: 0;
     pointer-events: none;
-    border-radius: 999px;
+    z-index: 2147483647;
     will-change: transform, opacity;
-    transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
-    backface-visibility: hidden;
-    contain: layout style paint;
+    transform: translate3d(-100px, -100px, 0);
+    transition: opacity 140ms ease-out;
+    contain: layout style;
   }
 
-  .cursor-dot {
-    width: 6px;
-    height: 6px;
-    background: var(--color-primary);
+  .fig-cursor svg {
+    display: block;
+    overflow: visible;
+    /* Keeps the white arrow readable on the light theme */
+    filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.28));
   }
 
-  .cursor-ring {
-    width: 36px;
-    height: 36px;
-    box-sizing: border-box;
-    border: 1px solid color-mix(in srgb, var(--color-text-primary) 35%, transparent);
-    transition: border-color 140ms ease-out;
-    transform-origin: center center;
-  }
-
-  .cursor-ring.is-hover {
-    border-color: var(--color-primary);
+  .fig-cursor__tag {
+    position: absolute;
+    top: 16px;
+    left: 14px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    color: #000;
+    font: 400 10px/1.4 var(--font-mono, ui-monospace), ui-monospace, monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
   }
 
   @media (pointer: coarse) {
@@ -172,9 +165,7 @@ const enUrl = `${siteUrl}${localePath('en', '', baseUrl)}`;
       cursor: auto;
     }
 
-    .cursor-root,
-    .cursor-dot,
-    .cursor-ring {
+    .cursor-root {
       display: none;
     }
   }
