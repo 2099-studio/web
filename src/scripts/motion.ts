@@ -13,6 +13,7 @@ import { initSparklesText } from './sparkles-text';
 import { initTextReveal } from './text-reveal';
 import { initStarsField } from './stars-field';
 import { initHeroChat } from './hero-chat';
+import { initHeroMotion } from './hero-motion';
 import { initServicesPin } from './services-pin';
 import { initSectionHold } from './section-hold';
 
@@ -49,16 +50,9 @@ export function initMotion(): void {
   const heroTitle = document.querySelector<HTMLElement>('[data-hero-title]');
   const heroContent = document.querySelectorAll<HTMLElement>('[data-hero-content]');
 
-  if (!prefersReduced && heroTitle) {
-    gsap.from(heroTitle, {
-      opacity: 0,
-      y: 36,
-      duration: 0.85,
-      ease: 'power2.out',
-      delay: 0.12,
-      onComplete: refreshCanvasText,
-    });
+  initHeroMotion();
 
+  if (!prefersReduced && heroTitle) {
     gsap.from(heroContent, {
       opacity: 0,
       y: 24,
