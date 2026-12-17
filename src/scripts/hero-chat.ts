@@ -305,16 +305,40 @@ export function initHeroChat(): void {
 
   const openButtons = document.querySelectorAll<HTMLElement>('[data-hero-chat-open]');
 
+  const heroSection = document.querySelector<HTMLElement>('[data-hero]');
+  const closeBtn = root.querySelector<HTMLButtonElement>('[data-hero-chat-close]');
+
   function openChat(): void {
     if (!chatWrap || chatWrap.classList.contains('is-open')) return;
     chatWrap.classList.add('is-open');
+    heroSection?.classList.add('is-chat-open');
     openButtons.forEach((button) => button.setAttribute('aria-expanded', 'true'));
     window.dispatchEvent(new Event('resize'));
   }
 
+  // Close like a tab: the chat hides and the hero title comes back.
+  // The conversation is kept, so reopening picks up where it was.
+  function closeChat(): void {
+    if (!chatWrap) return;
+    chatWrap.classList.remove('is-open');
+    heroSection?.classList.remove('is-chat-open');
+    openButtons.forEach((button) => button.setAttribute('aria-expanded', 'false'));
+    if (window.location.hash === '#hero-chat') {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    window.dispatchEvent(new Event('resize'));
+    openButtons[0]?.focus({ preventScroll: true });
+  }
+
+  closeBtn?.addEventListener('click', closeChat);
+
+  chatWrap?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeChat();
+  });
+
   function focusChat(): void {
     openChat();
-    chatWrap?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    chatWrap?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     window.setTimeout(() => {
       if (state.step !== 'done') input.focus({ preventScroll: true });
     }, 320);
