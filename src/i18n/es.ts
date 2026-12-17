@@ -32,7 +32,7 @@ const es: SiteContent = {
   hero: {
     eyebrow: 'AI Design Studio',
     title: 'Unimos\nmarca, diseño\ny tecnología',
-    titleHighlight: '',
+    titleHighlight: 'tecnología',
     lead: 'Diseño web con identidad visual, experiencias,\ninterfaces digitales y creación de contenido audiovisual.',
     ctaWorks: 'Start',
     ctaContact: 'Go',

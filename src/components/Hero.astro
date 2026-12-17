@@ -1,6 +1,8 @@
 ---
 import type { Locale } from '../i18n';
 import { getContent } from '../i18n';
+import CanvasText from './CanvasText.astro';
+import SparklesText from './SparklesText.astro';
 
 interface Props {
   locale: Locale;
@@ -10,8 +12,20 @@ const { locale } = Astro.props;
 const t = getContent(locale);
 const chat = t.heroChat;
 
+const highlight = t.hero.titleHighlight?.trim() || '';
 const titleLines = t.hero.title.split('\n').map((line) => line.trim()).filter(Boolean);
 const leadLines = t.hero.lead.split('\n').map((line) => line.trim()).filter(Boolean);
+
+function splitHighlight(line: string) {
+  if (!highlight) return { before: line, match: '', after: '' };
+  const index = line.lastIndexOf(highlight);
+  if (index < 0) return { before: line, match: '', after: '' };
+  return {
+    before: line.slice(0, index),
+    match: highlight,
+    after: line.slice(index + highlight.length),
+  };
+}
 
 const cards = [
   { key: 'portrait', src: '/assets/brand/hero/hero-portrait.webp', width: 300, height: 400 },
@@ -46,7 +60,25 @@ const marqueeItems = Array.from({ length: 6 });
     <div class="hero__inner container">
       <div class="hero__copy" data-hero-title>
         <h1 class="hero__title" id="hero-title">
-          {titleLines.map((line, i) => <>{i > 0 && ' '}<span class="hero__title-line">{line}</span></>)}
+          {
+            titleLines.map((line, i) => {
+              const { before, match, after } = splitHighlight(line);
+              return (
+                <>
+                  {i > 0 && ' '}
+                  <span class="hero__title-line">
+                    {before}
+                    {match ? (
+                      <SparklesText class="hero__title-sparkles">
+                        <CanvasText text={match} class="hero__title-canvas" />
+                      </SparklesText>
+                    ) : null}
+                    {after}
+                  </span>
+                </>
+              );
+            })
+          }
         </h1>
         <p class="hero__lead" data-hero-content>
           {leadLines.map((line, i) => <>{i > 0 && ' '}<span class="hero__lead-line">{line}</span></>)}
@@ -262,6 +294,15 @@ const marqueeItems = Array.from({ length: 6 });
 
   .hero__title-line {
     display: block;
+  }
+
+  .hero__title :global(.sparkles-text),
+  .hero__title :global(.canvas-text) {
+    vertical-align: baseline;
+  }
+
+  .hero__title :global(.canvas-text__label) {
+    font-weight: inherit;
   }
 
   .hero__lead {
