@@ -2,7 +2,9 @@ import { getContent } from '../i18n';
 import { getLocale } from './locale';
 import { syncFaviconWithTheme } from './favicon';
 
-const STORAGE_KEY = '2099-theme';
+// Only set when the visitor clicks the toggle; the old '2099-theme' key was
+// written on every visit, so it is ignored to give everyone dark by default.
+const STORAGE_KEY = '2099-theme-choice';
 
 export function getTheme(): 'dark' | 'light' {
   const attr = document.documentElement.getAttribute('data-theme');
@@ -30,7 +32,7 @@ export function setTheme(theme: 'dark' | 'light', animate = true): void {
   }
 
   document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem(STORAGE_KEY, theme);
+  if (animate) localStorage.setItem(STORAGE_KEY, theme);
 
   const themeColor = theme === 'light' ? '#FFFFFF' : '#000000';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor);
