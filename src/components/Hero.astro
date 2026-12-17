@@ -214,6 +214,10 @@ const marqueeItems = Array.from({ length: 6 });
     background: #1f1f1f;
     pointer-events: auto;
     transition: transform 0.5s var(--ease-out, ease);
+    /* Motion layer driven by hero-motion.ts; composes with transform */
+    translate: var(--hc-x, 0vw) calc(var(--hc-y, 0%) + var(--hc-fy, 0px));
+    rotate: calc(var(--hc-r, 0deg) + var(--hc-fr, 0deg));
+    will-change: translate, rotate;
   }
 
   .hero-card__img {
@@ -294,6 +298,19 @@ const marqueeItems = Array.from({ length: 6 });
 
   .hero__title-line {
     display: block;
+  }
+
+  .hero__title :global(.hero-word-mask) {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    /* room for descenders (y, g) inside the mask */
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+  }
+
+  .hero__title :global(.hero-word) {
+    display: inline-block;
   }
 
   .hero__title :global(.sparkles-text),
