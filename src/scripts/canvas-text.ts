@@ -90,10 +90,12 @@ function mountCanvasText(host: HTMLElement): () => void {
     if (!text) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
+    if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+    }
 
     const elapsed = (currentTime - startTime) / 1000;
     const phase = (elapsed / options.animationDuration) * Math.PI * 2;
@@ -131,8 +133,11 @@ function mountCanvasText(host: HTMLElement): () => void {
     }
 
     markReady();
-    rafId = window.requestAnimationFrame(draw);
+    rafId = isVisible ? window.requestAnimationFrame(draw) : 0;
   };
+
+  // Pause the wave animation while the title is scrolled out of view.
+  let isVisible = true;
 
   const start = () => {
     measure();
@@ -141,6 +146,14 @@ function mountCanvasText(host: HTMLElement): () => void {
     window.cancelAnimationFrame(rafId);
     rafId = window.requestAnimationFrame(draw);
   };
+
+  const io = new IntersectionObserver((entries) => {
+    const visible = entries.some((entry) => entry.isIntersecting);
+    if (visible === isVisible) return;
+    isVisible = visible;
+    if (visible && !rafId) rafId = window.requestAnimationFrame(draw);
+  });
+  io.observe(host);
 
   const onRefresh = () => start();
 
@@ -165,6 +178,7 @@ function mountCanvasText(host: HTMLElement): () => void {
 
   return () => {
     window.cancelAnimationFrame(rafId);
+    io.disconnect();
     ro.disconnect();
     themeObserver.disconnect();
     window.removeEventListener('resize', start);
