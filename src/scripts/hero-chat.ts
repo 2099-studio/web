@@ -303,7 +303,17 @@ export function initHeroChat(): void {
     }
   }
 
+  const openButtons = document.querySelectorAll<HTMLElement>('[data-hero-chat-open]');
+
+  function openChat(): void {
+    if (!chatWrap || chatWrap.classList.contains('is-open')) return;
+    chatWrap.classList.add('is-open');
+    openButtons.forEach((button) => button.setAttribute('aria-expanded', 'true'));
+    window.dispatchEvent(new Event('resize'));
+  }
+
   function focusChat(): void {
+    openChat();
     chatWrap?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     window.setTimeout(() => {
       if (state.step !== 'done') input.focus({ preventScroll: true });
@@ -365,6 +375,7 @@ export function initHeroChat(): void {
 
   document.querySelectorAll('a[href="#hero-chat"]').forEach((link) => {
     link.addEventListener('click', () => {
+      openChat();
       window.setTimeout(focusChat, 80);
     });
   });
