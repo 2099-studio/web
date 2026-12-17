@@ -1,8 +1,6 @@
 ---
 import type { Locale } from '../i18n';
 import { getContent } from '../i18n';
-import CanvasText from './CanvasText.astro';
-import SparklesText from './SparklesText.astro';
 
 interface Props {
   locale: Locale;
@@ -12,169 +10,235 @@ const { locale } = Astro.props;
 const t = getContent(locale);
 const chat = t.heroChat;
 
-const highlight = t.hero.titleHighlight?.trim() || '';
 const titleLines = t.hero.title.split('\n').map((line) => line.trim()).filter(Boolean);
+const leadLines = t.hero.lead.split('\n').map((line) => line.trim()).filter(Boolean);
 
-const leadLines = [t.hero.lead].filter(
-  (line): line is string => Boolean(line?.trim()),
-);
+const cards = [
+  { key: 'portrait', src: '/assets/brand/hero/hero-portrait.webp', width: 300, height: 400 },
+  { key: 'still', src: '/assets/brand/hero/hero-still.webp', width: 360, height: 480 },
+  { key: 'aura', src: '/assets/brand/hero/hero-aura.webp', width: 720, height: 960 },
+  { key: 'core', src: '/assets/brand/hero/hero-core.webp', width: 632, height: 833 },
+];
 
-function splitHighlight(line: string) {
-  if (!highlight) return { before: line, match: '', after: '' };
-  const index = line.lastIndexOf(highlight);
-  if (index < 0) return { before: line, match: '', after: '' };
-  return {
-    before: line.slice(0, index),
-    match: highlight,
-    after: line.slice(index + highlight.length),
-  };
-}
+const marqueeItems = Array.from({ length: 6 });
 ---
 
 <section class="hero" id="hero" aria-labelledby="hero-title" data-hero>
-  <div class="hero__inner container">
-    <p class="hero__eyebrow" data-hero-content>{t.hero.eyebrow}</p>
-
-    <div class="hero__copy" data-hero-title>
-      <h1 class="hero__title" id="hero-title">
-        {
-          titleLines.map((line) => {
-            const { before, match, after } = splitHighlight(line);
-            return (
-              <span class="hero__title-line">
-                {before}
-                {match ? (
-                  <SparklesText class="hero__title-sparkles">
-                    <CanvasText text={match} class="hero__title-canvas" />
-                  </SparklesText>
-                ) : null}
-                {after}
-              </span>
-            );
-          })
-        }
-      </h1>
-      <p class="hero__lead" data-hero-content>
-        {leadLines.map((line) => (
-          <span class="hero__lead-line">{line}</span>
-        ))}
-      </p>
+  <div class="hero__stage">
+    <div class="hero__cards" aria-hidden="true">
+      {
+        cards.map((card) => (
+          <div class={`hero-card hero-card--${card.key}`}>
+            <img
+              class="hero-card__img"
+              src={card.src}
+              width={card.width}
+              height={card.height}
+              alt=""
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+        ))
+      }
     </div>
-  </div>
 
-  <div class="hero__chat-wrap" id="hero-chat" data-reveal>
-    <div class="hero-chat" data-hero-chat>
-      <div
-        class="hero-chat__thread"
-        data-hero-chat-messages
-        role="log"
-        aria-live="polite"
-        aria-relevant="additions"
-      ></div>
-
-      <div class="hero-chat__suggestions" data-hero-chat-suggestions hidden>
-        <div class="hero-chat__suggestions-list"></div>
+    <div class="hero__inner container">
+      <div class="hero__copy" data-hero-title>
+        <h1 class="hero__title" id="hero-title">
+          {titleLines.map((line) => <span class="hero__title-line">{line}</span>)}
+        </h1>
+        <p class="hero__lead" data-hero-content>
+          {leadLines.map((line) => <span class="hero__lead-line">{line}</span>)}
+        </p>
       </div>
 
-      <form class="hero-chat__panel" data-hero-chat-form>
-        <div class="hero-chat__file" data-hero-chat-file hidden>
-          <span class="hero-chat__file-name" data-hero-chat-file-name></span>
-          <button class="hero-chat__file-remove" type="button" data-hero-chat-file-remove aria-label={chat.removeFileAria}>
-            ×
-          </button>
+      <div class="hero__actions" data-hero-content>
+        <a class="btn-figma-primary" href="#hero-chat" aria-controls="hero-chat" aria-expanded="false" data-hero-chat-open>
+          {t.hero.ctaWorks}
+        </a>
+        <a class="btn-figma-secondary" href="#pricing">{t.hero.ctaContact}</a>
+      </div>
+    </div>
+
+    <div class="hero__chat-wrap" id="hero-chat" data-hero-chat-wrap>
+      <div class="hero-chat" data-hero-chat>
+        <div
+          class="hero-chat__thread"
+          data-hero-chat-messages
+          role="log"
+          aria-live="polite"
+          aria-relevant="additions"
+        ></div>
+
+        <div class="hero-chat__suggestions" data-hero-chat-suggestions hidden>
+          <div class="hero-chat__suggestions-list"></div>
         </div>
 
-        <textarea
-          class="hero-chat__input"
-          name="message"
-          data-hero-chat-input
-          rows="1"
-          placeholder={chat.inputPlaceholder}
-          autocomplete="off"
-          required
-        ></textarea>
-
-        <span class="hero-chat__counter" data-hero-chat-counter hidden aria-live="polite">0/400</span>
-
-        <div class="hero-chat__input-row">
-          <div class="hero-chat__utilities">
-            <button class="hero-chat__attach" type="button" data-hero-chat-attach aria-label={chat.attachAria}>
-              <span class="hero-chat__attach-icon" aria-hidden="true"></span>
-            </button>
-            <input
-              type="file"
-              data-hero-chat-file-input
-              hidden
-              accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,application/pdf,image/jpeg,image/png,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            />
-            <button class="hero-chat__send" type="submit" aria-label={chat.sendAria}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M12 5v14M6 11l6-6 6 6"
-                  stroke="currentColor"
-                  stroke-width="2.25"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"></path>
-              </svg>
+        <form class="hero-chat__panel" data-hero-chat-form>
+          <div class="hero-chat__file" data-hero-chat-file hidden>
+            <span class="hero-chat__file-name" data-hero-chat-file-name></span>
+            <button class="hero-chat__file-remove" type="button" data-hero-chat-file-remove aria-label={chat.removeFileAria}>
+              ×
             </button>
           </div>
-        </div>
-      </form>
+
+          <textarea
+            class="hero-chat__input"
+            name="message"
+            data-hero-chat-input
+            rows="1"
+            placeholder={chat.inputPlaceholder}
+            autocomplete="off"
+            required
+          ></textarea>
+
+          <span class="hero-chat__counter" data-hero-chat-counter hidden aria-live="polite">0/400</span>
+
+          <div class="hero-chat__input-row">
+            <div class="hero-chat__utilities">
+              <button class="hero-chat__attach" type="button" data-hero-chat-attach aria-label={chat.attachAria}>
+                <span class="hero-chat__attach-icon" aria-hidden="true"></span>
+              </button>
+              <input
+                type="file"
+                data-hero-chat-file-input
+                hidden
+                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,application/pdf,image/jpeg,image/png,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              />
+              <button class="hero-chat__send" type="submit" aria-label={chat.sendAria}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M12 5v14M6 11l6-6 6 6"
+                    stroke="currentColor"
+                    stroke-width="2.25"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
-  <div class="hero__actions" data-hero-content>
-    <a class="btn-figma-primary" href="#hero-chat">{t.hero.ctaWorks}</a>
-    <a class="btn-figma-secondary" href="#pricing">{t.hero.ctaContact}</a>
+  <div class="hero__marquee" aria-hidden="true">
+    <div class="hero__marquee-track">
+      {
+        [0, 1].map(() => (
+          <div class="hero__marquee-group">
+            {marqueeItems.map(() => (
+              <span class="hero__marquee-item">
+                <span class="hero__marquee-num">2099</span>
+                <span class="hero__marquee-suffix">.studio</span>
+              </span>
+            ))}
+          </div>
+        ))
+      }
+    </div>
   </div>
 </section>
 
 <style>
+  /* Figma: Section / Hero (1440 × 999 incl. header). 1u = 1px at a 1440px viewport. */
   .hero {
+    --hero-u: clamp(0.6px, calc(100vw / 1440), 1.25px);
+    --hero-gap-title-lead: calc(36 * var(--hero-u));
+    --hero-gap-lead-actions: calc(40 * var(--hero-u));
+    --hero-gap-actions-chat: 32px;
+    --hero-chat-w: clamp(300px, 46vw, 720px);
+    --hero-chat-thread-max: min(22vh, calc(var(--hero-chat-w) * 0.38));
     position: relative;
     display: flex;
     flex-direction: column;
+    min-height: 100svh;
+    padding-top: var(--header-height);
+    overflow: clip;
+    background: transparent;
+  }
+
+  .hero__stage {
+    position: relative;
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0;
-    min-height: 100svh;
-    padding-top: calc(var(--header-height) + clamp(12px, 2vh, 20px));
-    padding-bottom: clamp(16px, 2.5vh, 28px);
-    overflow-x: clip;
-    overflow-y: visible;
-    background: transparent;
-    --hero-gap-eyebrow-title: 12px;
-    --hero-gap-title-lead: 24px;
-    --hero-gap-lead-chat: 40px;
-    --hero-gap-chat-actions: 36px;
-    /* DeepSeek-like proportions vs viewport */
-    --hero-chat-w: clamp(300px, 46vw, 720px);
-    --hero-chat-panel-h: max(128px, calc(var(--hero-chat-w) / 3));
-    --hero-chat-thread-max: min(22vh, calc(var(--hero-chat-w) * 0.38));
+    padding-block: clamp(48px, calc(120 * var(--hero-u)), 150px) clamp(56px, calc(110 * var(--hero-u)), 140px);
+  }
+
+  .hero__cards {
+    position: absolute;
+    inset: calc(var(--header-height) * -1) 0 0;
+    pointer-events: none;
+  }
+
+  .hero-card {
+    position: absolute;
+    overflow: hidden;
+    border-radius: calc(20.13 * var(--hero-u));
+    background: #1f1f1f;
+    pointer-events: auto;
+    transition: transform 0.5s var(--ease-out, ease);
+  }
+
+  .hero-card__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero-card--portrait {
+    top: calc(174.6 * var(--hero-u));
+    left: calc(115.3 * var(--hero-u));
+    width: calc(114 * var(--hero-u));
+    height: calc(152 * var(--hero-u));
+    transform: rotate(-5.25deg);
+  }
+
+  .hero-card--still {
+    top: calc(139 * var(--hero-u));
+    right: calc(107.4 * var(--hero-u));
+    width: calc(147.2 * var(--hero-u));
+    height: calc(196.3 * var(--hero-u));
+    transform: rotate(4.5deg);
+  }
+
+  .hero-card--aura {
+    bottom: calc(-22.5 * var(--hero-u));
+    left: calc(-36 * var(--hero-u));
+    width: calc(332 * var(--hero-u));
+    height: calc(443 * var(--hero-u));
+    transform: rotate(10.6deg);
+  }
+
+  .hero-card--core {
+    bottom: calc(-67.8 * var(--hero-u));
+    right: calc(-41.85 * var(--hero-u));
+    width: calc(365.7 * var(--hero-u));
+    height: calc(487.6 * var(--hero-u));
+    transform: rotate(-8deg);
+  }
+
+  @media (hover: hover) {
+    .hero-card--portrait:hover,
+    .hero-card--still:hover {
+      transform: rotate(0deg) scale(1.06);
+    }
   }
 
   .hero__inner {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    width: min(100% - var(--margin) * 2, var(--hero-copy-max));
+    width: min(100% - var(--margin) * 2, 60rem);
     margin-inline: auto;
-    gap: var(--hero-gap-eyebrow-title);
-    flex: 0 0 auto;
-    justify-content: flex-start;
-  }
-
-  .hero__eyebrow {
-    margin: 0;
-    padding: 8px 16px;
-    font-family: var(--font-display);
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0;
-    line-height: 1.2;
-    text-transform: uppercase;
-    color: var(--color-primary);
   }
 
   .hero__copy {
@@ -187,54 +251,36 @@ function splitHighlight(line: string) {
 
   .hero__title {
     margin: 0;
-    width: fit-content;
-    max-width: 100%;
     font-family: var(--font-display);
-    font-size: var(--text-hero);
+    font-size: clamp(2.75rem, calc(104 * 100vw / 1440), 6.5rem);
     font-weight: 700;
-    line-height: 1.06;
+    line-height: 0.95;
     letter-spacing: 0;
     color: var(--color-text-primary);
+    text-wrap: balance;
   }
 
   .hero__title-line {
     display: block;
-    white-space: nowrap;
-  }
-
-  .hero__title-line + .hero__title-line {
-    margin-top: 0.06em;
-  }
-
-  .hero__title :global(.sparkles-text),
-  .hero__title :global(.canvas-text) {
-    vertical-align: baseline;
-  }
-
-  .hero__title :global(.canvas-text__label) {
-    font-weight: inherit;
   }
 
   .hero__lead {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0;
     margin: 0;
-    max-width: min(100%, 36rem);
+    max-width: 44rem;
     font-family: var(--font-body);
-    font-size: var(--text-hero-lead);
+    font-size: clamp(1rem, calc(24 * 100vw / 1440), 1.5rem);
     font-weight: 400;
-    line-height: 1.55;
+    line-height: 1.7;
     letter-spacing: 0;
     color: #d9d9d9;
   }
 
   .hero__lead-line {
     display: block;
-    white-space: normal;
     text-wrap: balance;
-    text-align: center;
   }
 
   :global([data-theme='light']) .hero__lead {
@@ -246,21 +292,91 @@ function splitHighlight(line: string) {
     flex-wrap: wrap;
     justify-content: center;
     gap: 16px;
-    margin: var(--hero-gap-chat-actions) 0 0;
-    width: var(--hero-chat-w);
-    max-width: calc(100% - var(--margin) * 2);
+    margin-top: var(--hero-gap-lead-actions);
   }
 
   .hero__actions :global(.btn-figma-primary),
   .hero__actions :global(.btn-figma-secondary) {
-    min-width: 91px;
     padding: var(--hero-btn-py) var(--hero-btn-px);
     font-family: var(--font-body);
-    font-size: var(--text-hero-btn);
+    font-size: clamp(1.25rem, calc(32 * 100vw / 1440), 2rem);
     font-weight: 500;
     letter-spacing: 0;
-    text-transform: none;
+    text-transform: uppercase;
     line-height: normal;
+  }
+
+  .hero__actions :global(.btn-figma-primary[aria-expanded='true']) {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 55%, transparent);
+  }
+
+  /* Marquee band */
+  .hero__marquee {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    height: clamp(72px, calc(133 * var(--hero-u)), 160px);
+    overflow: hidden;
+    background: #2b5fff;
+  }
+
+  .hero__marquee-track {
+    display: flex;
+    width: max-content;
+    animation: hero-marquee 32s linear infinite;
+  }
+
+  .hero__marquee-group {
+    display: flex;
+    flex: 0 0 auto;
+  }
+
+  .hero__marquee-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.16em;
+    padding-right: 0.3em;
+    font-family: var(--font-body);
+    font-size: clamp(3.5rem, calc(110 * var(--hero-u)), 8.5rem);
+    font-weight: 700;
+    line-height: 0.86;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: #faf6f1;
+  }
+
+  .hero__marquee-suffix {
+    color: rgba(250, 246, 241, 0.72);
+  }
+
+  @keyframes hero-marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__marquee-track {
+      animation: none;
+    }
+  }
+
+  /* Chat: hidden until START (or any #hero-chat link) opens it */
+  .hero__chat-wrap:not(.is-open):not(:target) {
+    display: none;
+  }
+
+  .hero__chat-wrap.is-open {
+    animation: hero-chat-in 0.45s var(--ease-out, ease) both;
+  }
+
+  @keyframes hero-chat-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
   }
 
   .hero__chat-wrap {
@@ -270,7 +386,9 @@ function splitHighlight(line: string) {
     align-self: center;
     width: var(--hero-chat-w);
     max-width: calc(100% - var(--margin) * 2);
-    margin-top: var(--hero-gap-lead-chat);
+    position: relative;
+    z-index: 1;
+    margin-top: var(--hero-gap-actions-chat);
     margin-inline: auto;
     min-height: 0;
     scroll-margin-top: calc(var(--header-height) + 16px);
@@ -649,107 +767,42 @@ function splitHighlight(line: string) {
     }
   }
 
-  @media (max-width: 1023px) {
-    .hero__copy {
-      align-items: flex-start;
-    }
-
-    .hero__title {
-      width: 100%;
-      max-width: none;
-      line-height: 1.08;
-    }
-
-    .hero__title-line,
-    .hero__lead-line {
-      white-space: normal;
-      text-wrap: balance;
-      text-align: left;
-    }
-
-    .hero__lead {
-      align-items: flex-start;
-      width: 100%;
-      max-width: min(100%, 34rem);
-    }
-
-    .hero__eyebrow {
-      white-space: normal;
-      text-wrap: balance;
-      line-height: 1.35;
-    }
-  }
-
-  @media (max-height: 800px) and (min-width: 768px) {
-    .hero {
-      --hero-chat-thread-max: min(16vh, calc(var(--hero-chat-w) * 0.32));
-      --hero-chat-panel-h: max(112px, calc(var(--hero-chat-w) / 3.2));
-      padding-bottom: 12px;
-    }
-
-    .hero__title {
-      font-size: clamp(2rem, 4.5vw, 3.25rem);
-    }
-
-    .hero__lead {
-      font-size: clamp(1rem, 1.8vw, 1.25rem);
-    }
-  }
-
-  @media (min-width: 1440px) {
-    .hero {
-      --hero-chat-w: min(46vw, 760px);
-    }
-  }
-
   @media (max-width: 767px) {
     .hero {
-      min-height: 0;
-      padding-bottom: max(32px, env(safe-area-inset-bottom));
-      --hero-gap-lead-chat: 32px;
+      --hero-u: calc(100vw / 760);
       --hero-chat-w: min(100% - var(--margin) * 2, 100vw - var(--margin) * 2);
-      --hero-chat-panel-h: max(120px, 28vw);
       --hero-chat-thread-max: min(26vh, 180px);
+      --hero-gap-title-lead: 20px;
+      --hero-gap-lead-actions: 28px;
+      min-height: 100svh;
+    }
+
+    .hero__stage {
+      padding-block: calc(var(--hero-u) * 330) calc(var(--hero-u) * 360);
+    }
+
+    .hero-card--portrait {
+      top: calc(var(--header-height) + 24px);
+      left: 6vw;
+    }
+
+    .hero-card--still {
+      top: calc(var(--header-height) + 16px);
+      right: 6vw;
     }
 
     .hero-chat {
       gap: 12px;
     }
 
-    .hero__inner {
-      align-items: stretch;
-      text-align: left;
-      width: min(100% - var(--margin) * 2, var(--hero-copy-max));
-      flex: 0 1 auto;
-      justify-content: flex-start;
-    }
-
     .hero__title {
-      margin-inline: 0;
-      font-size: clamp(1.75rem, 8.5vw, 2.5rem);
-      white-space: normal;
-    }
-
-    .hero__title-line {
-      white-space: normal;
-      text-wrap: balance;
+      font-size: clamp(2.25rem, 10.5vw, 3rem);
+      line-height: 1;
     }
 
     .hero__lead {
-      margin-inline: 0;
       font-size: clamp(0.9375rem, 3.8vw, 1.125rem);
-      line-height: 1.45;
-    }
-
-    .hero__actions {
-      flex-direction: column;
-      align-items: stretch;
-      margin-top: var(--hero-gap-chat-actions);
-    }
-
-    .hero__actions :global(.btn-figma-primary),
-    .hero__actions :global(.btn-figma-secondary) {
-      width: 100%;
+      line-height: 1.5;
     }
 
     .hero__chat-wrap {

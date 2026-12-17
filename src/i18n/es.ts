@@ -31,9 +31,9 @@ const es: SiteContent = {
   },
   hero: {
     eyebrow: 'AI Design Studio',
-    title: 'Unimos marca,\ndiseño y tecnología.',
-    titleHighlight: 'tecnología',
-    lead: 'Diseño web con identidad visual, experiencias e interfaces digitales y contenido potenciado con AI.',
+    title: 'Unimos\nmarca, diseño\ny tecnología',
+    titleHighlight: '',
+    lead: 'Diseño web con identidad visual, experiencias,\ninterfaces digitales y creación de contenido audiovisual.',
     ctaWorks: 'Start',
     ctaContact: 'Go',
   },
