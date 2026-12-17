@@ -90,6 +90,8 @@ export interface SiteContent {
       shortTitle?: string;
       description: string;
       tags: string[];
+      /** Illustration file in public/assets/brand */
+      image: string;
       accent: 'orange' | 'blue';
     }[];
   };

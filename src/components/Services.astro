@@ -10,12 +10,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = getContent(locale);
 const baseUrl = import.meta.env.BASE_URL;
-const folderImages = [
-  'service-folder-branding.jpg',
-  'service-folder-uxui.jpg',
-  'service-folder-advertising.jpg',
-  'service-folder-development.jpg',
-];
+const titleLines = t.services.title.split('\n');
 
 const UNION_PATH =
   'M129.876 0C135.501 0 140.714 2.95353 143.604 7.7793L155.043 26.8828C157.933 31.7086 163.146 34.6621 168.771 34.6621H298C306.837 34.6621 314 41.8256 314 50.6621V372.422C314 381.258 306.837 388.422 298 388.422H16C7.16344 388.422 0 381.258 0 372.422V16C0 7.16345 7.16345 0 16 0H129.876Z';
@@ -26,7 +21,14 @@ const UNION_PATH =
     <div class="services-pin__fit">
       <header class="services-pin__head" data-reveal>
         <span class="figma-badge">{t.services.badge}</span>
-        <h2 class="services-pin__title" id="services-title" data-text-reveal>{t.services.title}</h2>
+        <h2 class="services-pin__title" id="services-title" data-text-reveal>
+          {titleLines.map((line, i) => (
+            <>
+              {i > 0 && <br />}
+              {line}
+            </>
+          ))}
+        </h2>
       </header>
 
       <div class="services-pin__stage" data-services-stage data-reveal>
@@ -41,7 +43,7 @@ const UNION_PATH =
             <div class="services-pin__intro">
               <span class="services-pin__num" aria-hidden="true">{service.number}</span>
               <div class="services-pin__copy">
-                <h3>{service.shortTitle ?? service.title}</h3>
+                <h3>{service.title}</h3>
                 <p>{service.description}</p>
               </div>
             </div>
@@ -49,10 +51,10 @@ const UNION_PATH =
             <div class="services-pin__visual">
               <div class="services-pin__media">
                 <img
-                  src={withBase(`assets/brand/${folderImages[index % folderImages.length]}`, baseUrl)}
+                  src={withBase(`assets/brand/${service.image}`, baseUrl)}
                   alt=""
-                  width="243"
-                  height="333"
+                  width="578"
+                  height="714"
                   loading={index === 0 ? 'eager' : 'lazy'}
                   decoding="async"
                 />
@@ -91,7 +93,7 @@ const UNION_PATH =
             type="button"
             class={`services-pin__tick${index === 0 ? ' is-active' : ''}`}
             data-services-tick
-            aria-label={item.shortTitle ?? item.title}
+            aria-label={item.title}
           ></button>
         ))
       }
@@ -101,7 +103,7 @@ const UNION_PATH =
 </section>
 
 <style>
-  /* Figma 1FNfMUp — Branding component 11:77 (1082×438) applied to all services */
+  /* Figma 9bA7SZ0 — Servicios 1057:172 · 1059:198 · 1061:226 · 1061:255 · 1061:284 (1440×912) */
   .services-pin {
     position: relative;
     padding-block: 0;
@@ -131,7 +133,7 @@ const UNION_PATH =
   /* The sticky frame already reserves the header height (figma.css) */
   @media (min-width: 901px) {
     .services-pin__fit {
-      padding-block: clamp(24px, 6vh, 72px);
+      padding-block: clamp(16px, 3vh, 40px);
     }
   }
 
@@ -139,14 +141,13 @@ const UNION_PATH =
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 16px;
+    gap: 36px;
     text-align: center;
     padding-inline: var(--margin);
   }
 
   .services-pin__title {
     margin: 0;
-    max-width: 28ch;
     font-family: var(--font-display);
     font-size: var(--text-section-title);
     font-weight: 700;
@@ -156,12 +157,12 @@ const UNION_PATH =
     text-wrap: balance;
   }
 
+  /* Figma: number x=168 → folder group right edge x=1338 */
   .services-pin__stage {
     position: relative;
-    width: min(1082px, calc(100% - var(--margin) * 2));
+    width: min(var(--service-stage-w), calc(100% - var(--margin) * 2));
     margin-inline: auto;
-    /* Figma 11:77 frame height */
-    min-height: 438.422px;
+    min-height: var(--service-stage-h);
     overflow: visible;
   }
 
@@ -169,10 +170,10 @@ const UNION_PATH =
     position: absolute;
     inset: 0;
     display: grid;
-    grid-template-columns: max-content var(--service-visual-w);
+    grid-template-columns: minmax(0, var(--service-copy-w)) var(--service-visual-w);
+    justify-content: space-between;
     column-gap: var(--service-visual-gap);
     align-items: start;
-    justify-content: start;
     opacity: 0;
     visibility: hidden;
     transform: translateY(36px);
@@ -191,20 +192,20 @@ const UNION_PATH =
     z-index: 2;
   }
 
-  /* Number auto-width + 32px gap to copy (Figma: 01=135px, intro x=167) */
+  /* Number stacked above name + description (Figma: 01 at y=221, intro at y=518) */
   .services-pin__intro {
-    display: grid;
-    grid-template-columns: max-content var(--service-copy-w);
-    column-gap: var(--service-num-to-copy-gap);
-    align-items: start;
-    width: max-content;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--service-num-to-copy-gap);
+    min-width: 0;
   }
 
   .services-pin__num {
     font-family: var(--font-display);
     font-size: var(--text-service-num);
     font-weight: 600;
-    line-height: 1;
+    line-height: 0.8;
     letter-spacing: 0;
     color: var(--color-text-primary);
     width: max-content;
@@ -215,7 +216,6 @@ const UNION_PATH =
     flex-direction: column;
     gap: 4px;
     margin: 0;
-    padding-top: var(--service-copy-top);
     max-width: var(--service-copy-w);
   }
 
@@ -226,61 +226,56 @@ const UNION_PATH =
     font-weight: 600;
     line-height: normal;
     color: var(--color-text-primary);
+    white-space: nowrap;
   }
 
   .services-pin__copy p {
     margin: 0;
-    max-width: var(--service-copy-w);
     font-family: var(--font-body);
     font-size: var(--text-service-desc);
     font-weight: 400;
     line-height: normal;
     color: #e9e9e9;
+    text-wrap: pretty;
   }
 
   :global([data-theme='light']) .services-pin__copy p {
     color: var(--color-text-secondary);
   }
 
-  /* Visual group 570×388.42 — media behind folder (Figma 11:76) */
+  /* Visual group 586×388.42 — card behind folder (Figma "Group 24") */
   .services-pin__visual {
     position: relative;
-    width: 556px;
-    height: 388.422px;
-    margin-top: 50px;
-    justify-self: start;
+    width: 100%;
+    aspect-ratio: 586 / 388.422;
+    margin-top: var(--service-visual-top);
     container-type: inline-size;
   }
 
+  /* Service card 543×331 at (43, 52), 10px border, 32px radius */
   .services-pin__media {
     position: absolute;
-    left: 13px;
-    top: 49px;
+    left: 7.338%;
+    top: 13.387%;
     z-index: 1;
-    width: 543px;
-    height: 331px;
-    border: 1.8cqw solid var(--color-surface);
-    border-radius: 5.76cqw;
+    width: 92.662%;
+    height: 85.217%;
+    border: 1.706cqw solid var(--color-surface);
+    border-radius: 5.461cqw;
     overflow: hidden;
     box-sizing: border-box;
-    background: var(--color-service-panel-fill);
+    background: #000;
   }
 
   .services-pin__media img {
     position: absolute;
-    left: 55.64%;
-    right: 0;
-    top: 0;
-    bottom: 0;
+    left: 49.85%;
+    top: 0.11%;
     display: block;
-    /* Ocupa solo la franja visible a la derecha de la carpeta */
-    width: 44.36%;
-    height: 100%;
+    width: 49.21%;
+    height: 99.89%;
     object-fit: cover;
     object-position: center;
-    /* Zoom sobre la pantalla del mockup; el marco recorta por overflow */
-    transform: scale(var(--service-media-zoom));
-    transform-origin: center center;
   }
 
   .services-pin__folder {
@@ -288,8 +283,8 @@ const UNION_PATH =
     left: 0;
     top: 0;
     z-index: 2;
-    width: var(--service-folder-w);
-    height: var(--service-folder-h);
+    width: 53.584%;
+    height: 100%;
     pointer-events: none;
   }
 
@@ -313,25 +308,26 @@ const UNION_PATH =
     filter: drop-shadow(0 12px 28px rgba(9, 9, 11, 0.08));
   }
 
+  /* Service list at (19, 59) inside the folder, 50px rhythm */
   .services-pin__list {
     position: absolute;
     left: 6.05%;
-    top: 15.2%;
+    top: 15.19%;
     z-index: 1;
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 3.42cqw;
+    gap: 3.242cqw;
     margin: 0;
     padding: 0;
     width: max-content;
-    max-width: calc(100% - 38px);
+    max-width: calc(100% - 12%);
   }
 
   .services-pin__list li {
     margin: 0;
     font-family: var(--font-body);
-    font-size: clamp(14px, 4.317cqw, 24px);
+    font-size: clamp(13px, 4.096cqw, 24px);
     font-weight: 400;
     line-height: 1.29;
     color: #e9e9e9;
@@ -346,49 +342,27 @@ const UNION_PATH =
     display: none;
   }
 
-  @media (max-width: 1180px) {
-    .services-pin__stage {
-      width: min(100% - var(--margin) * 2, 1082px);
-    }
-
+  @media (max-width: 1280px) {
     .services-pin__panel {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      column-gap: clamp(24px, 4vw, 56px);
-    }
-
-    .services-pin__intro {
-      grid-template-columns: max-content minmax(0, var(--service-copy-w));
-      column-gap: var(--service-num-to-copy-gap);
-      width: auto;
+      grid-template-columns: minmax(0, 1fr) minmax(0, var(--service-visual-w));
+      column-gap: clamp(24px, 4vw, 78px);
     }
 
     .services-pin__num {
-      font-size: clamp(4.5rem, 12vw, 128px);
+      font-size: clamp(120px, 17vw, 250px);
+    }
+
+    .services-pin__copy h3 {
+      font-size: clamp(32px, 3.6vw, 48px);
+      white-space: normal;
+    }
+
+    .services-pin__copy p {
+      font-size: clamp(18px, 1.8vw, 24px);
     }
 
     .services-pin__visual {
-      width: 100%;
-      max-width: 556px;
-      height: auto;
-      aspect-ratio: 556 / 388.422;
-      margin-top: clamp(24px, 3vw, 50px);
-    }
-
-    .services-pin__folder {
-      width: 56.47%;
-      height: 100%;
-    }
-
-    .services-pin__media {
-      left: 2.34%;
-      top: 12.61%;
-      width: 97.66%;
-      height: 85.22%;
-    }
-
-    .services-pin__list {
-      left: 6.05%;
-      top: 15.2%;
+      margin-top: clamp(32px, 5vw, 74px);
     }
   }
 
@@ -402,6 +376,10 @@ const UNION_PATH =
       gap: 28px;
     }
 
+    .services-pin__head {
+      gap: 16px;
+    }
+
     .services-pin__panel {
       position: relative;
       opacity: 1;
@@ -410,7 +388,7 @@ const UNION_PATH =
       pointer-events: auto;
       display: none;
       grid-template-columns: 1fr;
-      gap: 20px;
+      gap: 24px;
       column-gap: 0;
     }
 
@@ -425,45 +403,25 @@ const UNION_PATH =
     }
 
     .services-pin__intro {
-      grid-template-columns: auto 1fr;
       gap: 16px;
-      width: auto;
     }
 
-    .services-pin__copy {
-      padding-top: 8px;
-      max-width: none;
+    .services-pin__num {
+      font-size: clamp(72px, 22vw, 140px);
+    }
+
+    .services-pin__copy h3 {
+      font-size: clamp(26px, 7vw, 40px);
     }
 
     .services-pin__copy p {
-      max-width: none;
+      font-size: clamp(16px, 4.2vw, 20px);
     }
 
     .services-pin__visual {
-      width: min(100%, 556px);
-      max-width: 556px;
-      height: auto;
-      aspect-ratio: 556 / 388.422;
+      width: min(100%, 586px);
       margin-top: 0;
       justify-self: center;
-    }
-
-    .services-pin__folder {
-      width: 56.47%;
-      height: 100%;
-    }
-
-    .services-pin__list {
-      position: absolute;
-      left: 6.05%;
-      top: 15.2%;
-    }
-
-    .services-pin__media {
-      left: 2.34%;
-      top: 12.61%;
-      width: 97.66%;
-      height: 85.22%;
     }
 
     .services-pin__progress {
@@ -495,32 +453,36 @@ const UNION_PATH =
   }
 
   /*
-   * Laptops de poca altura (≤840px): el padding de .services-pin__fit depende
-   * del ancho (8vw), no de la altura, así que en pantallas anchas y bajas la
-   * card queda pegada al borde inferior. Escalamos la composición completa
-   * según la altura para que quede centrada con aire arriba y abajo.
+   * Laptops de poca altura: escalamos la composición completa según la
+   * altura para que quede centrada con aire arriba y abajo.
    */
-  @media (min-width: 901px) and (max-height: 840px) {
+  @media (min-width: 901px) and (max-height: 860px) {
     .services-pin__fit {
       zoom: 0.9;
     }
   }
 
-  @media (min-width: 901px) and (max-height: 780px) {
+  @media (min-width: 901px) and (max-height: 800px) {
     .services-pin__fit {
-      zoom: 0.85;
+      zoom: 0.82;
     }
   }
 
-  @media (min-width: 901px) and (max-height: 720px) {
+  @media (min-width: 901px) and (max-height: 740px) {
     .services-pin__fit {
-      zoom: 0.8;
+      zoom: 0.74;
     }
   }
 
-  @media (min-width: 901px) and (max-height: 660px) {
+  @media (min-width: 901px) and (max-height: 680px) {
     .services-pin__fit {
-      zoom: 0.72;
+      zoom: 0.66;
+    }
+  }
+
+  @media (min-width: 901px) and (max-height: 620px) {
+    .services-pin__fit {
+      zoom: 0.58;
     }
   }
 

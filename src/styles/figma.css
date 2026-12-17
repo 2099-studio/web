@@ -18,9 +18,9 @@
   --text-section-title-lg: 48px;
   --text-card-title: 24px;
   --text-tab: 32px;
-  --text-service-num: 128px;
-  --text-service-name: 20px;
-  --text-service-desc: 18px;
+  --text-service-num: 250px;
+  --text-service-name: 48px;
+  --text-service-desc: 24px;
   --text-service-list: 24px;
   --text-footer-email: 32px;
   --text-methodology-step: 32px;
@@ -70,22 +70,15 @@
   --radius-service-card: 32px;
   --border-service-image: 10px;
   --service-detail-height: 235px;
-  --service-folder-w: 314px;
-  --service-folder-h: 388.422px;
-  --service-visual-w: 570px;
-  --service-visual-h: 388.422px;
-  --service-media-w: 551px;
-  --service-media-h: 336px;
-  --service-media-left: 19px;
-  --service-media-top: 44px;
-  --service-list-gap: 19px;
-  /* Figma 11:77 — number width 135, intro x=167 → gap 32 */
-  --service-num-to-copy-gap: 32px;
-  --service-copy-w: 257px;
-  --service-copy-top: 47px;
-  --service-visual-gap: 88px;
-  /* Zoom de la imagen dentro del marco de la carpeta (1 = sin zoom) */
-  --service-media-zoom: 1;
+  /* Figma 1057:172 — servicios: número x=168 → carpeta hasta x=1338 */
+  --service-stage-w: 1170px;
+  --service-stage-h: 470px;
+  --service-visual-w: 586px;
+  --service-visual-gap: 52px;
+  /* Carpeta 20px por debajo del tope del número (Figma y=325 → 345) */
+  --service-visual-top: 74px;
+  --service-num-to-copy-gap: 40px;
+  --service-copy-w: 532px;
 
   /* ── Methodology (Figma 608:327) ── */
   --methodology-card-min: 160px;
