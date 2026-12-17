@@ -16,12 +16,12 @@ const enUrl = `${siteUrl}${localePath('en', '', baseUrl)}`;
 ---
 
 <!doctype html>
-<html lang={locale} data-theme="light">
+<html lang={locale} data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="theme-color" content="#080808" />
     <meta name="base-url" content={baseUrl} />
     <link rel="icon" type="image/png" sizes="32x32" href={`${baseUrl}favicon.png`} data-favicon />
     <link rel="icon" type="image/png" sizes="48x48" href={`${baseUrl}favicon-48.png`} data-favicon />
@@ -89,8 +89,10 @@ const enUrl = `${siteUrl}${localePath('en', '', baseUrl)}`;
           }
         }
 
-        const savedTheme = localStorage.getItem('2099-theme');
-        const theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : 'light';
+        // Dark by default for every visitor; only an explicit toggle choice
+        // (stored under 2099-theme-choice) switches to light.
+        const savedTheme = localStorage.getItem('2099-theme-choice');
+        const theme = savedTheme === 'light' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', theme);
         const themeColor = theme === 'light' ? '#FFFFFF' : '#080808';
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor);
