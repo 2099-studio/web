@@ -2,6 +2,10 @@ import { withBase, getClientBaseUrl } from '../utils/paths';
 
 const SIZE = 32;
 const CYCLE_MS = 2800;
+// Encoding a PNG and swapping the tab icon every frame (60x/s) is expensive;
+// ~12 fps is plenty for a slow cross-fade.
+const FRAME_INTERVAL_MS = 80;
+let lastExport = 0;
 
 function faviconPaths() {
   const base = getClientBaseUrl();
@@ -78,6 +82,12 @@ function renderStaticToCanvas(theme: 'dark' | 'light'): void {
 
 function drawFrame(timestamp: number): void {
   if (!ctx || !lightImage || !darkImage) return;
+
+  if (timestamp - lastExport < FRAME_INTERVAL_MS) {
+    rafId = requestAnimationFrame(drawFrame);
+    return;
+  }
+  lastExport = timestamp;
 
   const phase = (Math.sin((timestamp / CYCLE_MS) * Math.PI * 2) + 1) / 2;
 

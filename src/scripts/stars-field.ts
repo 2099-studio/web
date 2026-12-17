@@ -81,13 +81,6 @@ function readOptions(host: HTMLElement): StarsFieldOptions {
   };
 }
 
-function starFill(opacity: number): string {
-  if (isLightTheme()) {
-    return `rgba(9, 9, 11, ${Math.min(opacity * 0.9, 1)})`;
-  }
-  return `rgba(255, 255, 255, ${opacity})`;
-}
-
 function starRadius(base: number): number {
   return isLightTheme() ? base * 1.15 : base;
 }
@@ -166,60 +159,104 @@ function initStarsBackground(
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
 
+  // Stars live in page coordinates (sorted by y), but the canvas is only one
+  // viewport tall and sticks to the top of the field. Each frame we draw just
+  // the stars inside the visible band. A page-tall canvas (≈15k px, x2 on
+  // retina) redrawn at 60fps was the main cause of jank.
   let stars: Star[] = [];
   let width = 0;
   let height = 0;
+  let viewportH = 0;
+  let hostTop = 0;
   let rafId = 0;
+  let light = isLightTheme();
 
   const resize = () => {
     const size = syncHostSize(host);
+    const sizeChanged = size.width !== width || Math.abs(size.height - height) > 1;
     width = size.width;
     height = size.height;
+    viewportH = Math.max(Math.min(window.innerHeight, height), 1);
+    hostTop = host.getBoundingClientRect().top + window.scrollY;
+    light = isLightTheme();
+
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
+    const nextW = Math.round(width * dpr);
+    const nextH = Math.round(viewportH * dpr);
+    if (canvas.width !== nextW || canvas.height !== nextH) {
+      canvas.width = nextW;
+      canvas.height = nextH;
+    }
     canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
+    canvas.style.height = `${viewportH}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    stars = generateStars(width, height, getOptions());
+
+    if (sizeChanged || !stars.length) {
+      stars = generateStars(width, height, getOptions()).sort((a, b) => a.y - b.y);
+    }
   };
 
-  const draw = () => {
-    ctx.clearRect(0, 0, width, height);
-    for (const star of stars) {
+  const firstIndexAtOrBelow = (y: number) => {
+    let lo = 0;
+    let hi = stars.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (stars[mid].y < y) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  };
+
+  const paint = () => {
+    ctx.clearRect(0, 0, width, viewportH);
+    const offset = Math.min(Math.max(window.scrollY - hostTop, 0), Math.max(height - viewportH, 0));
+    const bottom = offset + viewportH + 2;
+    const now = Date.now() * 0.001;
+    for (let i = firstIndexAtOrBelow(offset - 2); i < stars.length; i += 1) {
+      const star = stars[i];
+      if (star.y > bottom) break;
       if (!prefersReduced && star.twinkleSpeed !== null) {
-        star.opacity =
-          star.baseOpacity * (0.5 + Math.abs(Math.sin((Date.now() * 0.001) / star.twinkleSpeed) * 0.5));
+        star.opacity = star.baseOpacity * (0.5 + Math.abs(Math.sin(now / star.twinkleSpeed) * 0.5));
       }
       ctx.beginPath();
-      ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-      ctx.fillStyle = starFill(star.opacity);
+      ctx.arc(star.x, star.y - offset, star.radius, 0, Math.PI * 2);
+      ctx.fillStyle = light
+        ? `rgba(9, 9, 11, ${Math.min(star.opacity * 0.9, 1)})`
+        : `rgba(255, 255, 255, ${star.opacity})`;
       ctx.fill();
     }
-    if (!prefersReduced) {
-      rafId = window.requestAnimationFrame(draw);
-    }
+  };
+
+  const loop = () => {
+    paint();
+    rafId = window.requestAnimationFrame(loop);
+  };
+
+  const onScroll = () => {
+    if (prefersReduced) paint();
   };
 
   const refresh = () => {
     resize();
-    draw();
+    paint();
   };
 
   refresh();
+  if (!prefersReduced) rafId = window.requestAnimationFrame(loop);
 
   window.addEventListener('resize', refresh, { passive: true });
   window.addEventListener('load', refresh, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
 
   const shell = getSiteShell(host);
   const ro = shell ? new ResizeObserver(refresh) : null;
   ro?.observe(shell!);
-  if (document.body) ro?.observe(document.body);
 
   return () => {
     window.cancelAnimationFrame(rafId);
     window.removeEventListener('resize', refresh);
     window.removeEventListener('load', refresh);
+    window.removeEventListener('scroll', onScroll);
     ro?.disconnect();
   };
 }
@@ -234,83 +271,83 @@ function initShootingStars(
   let star: ShootingStar | null = null;
   let rafId = 0;
   let spawnTimeout = 0;
+  let options = getOptions();
+
+  const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  rect.setAttribute('data-shooting-rect', 'true');
+  rect.setAttribute('fill', 'url(#site-shooting-gradient)');
+  rect.style.display = 'none';
+  svg.appendChild(rect);
 
   const resize = () => {
     const size = syncHostSize(host);
     width = size.width;
     height = size.height;
-    applyShootingGradient(svg, getOptions());
-  };
-
-  const clearRect = () => {
-    svg.querySelectorAll('[data-shooting-rect]').forEach((node) => node.remove());
+    options = getOptions();
+    applyShootingGradient(svg, options);
   };
 
   const renderStar = () => {
-    clearRect();
-    if (!star) return;
-
-    const options = getOptions();
-    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    if (!star) {
+      rect.style.display = 'none';
+      return;
+    }
     const w = options.starWidth * star.scale;
     const h = options.starHeight;
-    rect.setAttribute('data-shooting-rect', 'true');
     rect.setAttribute('x', String(star.x));
     rect.setAttribute('y', String(star.y));
     rect.setAttribute('width', String(w));
     rect.setAttribute('height', String(h));
-    rect.setAttribute('fill', 'url(#site-shooting-gradient)');
-    rect.setAttribute(
-      'transform',
-      `rotate(${star.angle}, ${star.x + w / 2}, ${star.y + h / 2})`,
-    );
-    svg.appendChild(rect);
+    rect.setAttribute('transform', `rotate(${star.angle}, ${star.x + w / 2}, ${star.y + h / 2})`);
+    rect.style.display = '';
+  };
+
+  const tick = () => {
+    rafId = 0;
+    if (!star) {
+      renderStar();
+      return;
+    }
+    const rad = (star.angle * Math.PI) / 180;
+    star.x += star.speed * Math.cos(rad);
+    star.y += star.speed * Math.sin(rad);
+    star.distance += star.speed;
+    star.scale = 1 + star.distance / 100;
+
+    if (star.x < -20 || star.x > width + 20 || star.y < -20 || star.y > height + 20) {
+      star = null;
+    }
+    renderStar();
+    if (star) rafId = window.requestAnimationFrame(tick);
   };
 
   const spawn = () => {
-    const { x, y, angle } = randomStartPoint(width, height);
-    const options = getOptions();
+    const start = randomStartPoint(width, height);
+    options = getOptions();
     star = {
       id: Date.now(),
-      x,
-      y,
-      angle,
+      x: start.x,
+      y: start.y,
+      angle: start.angle,
       scale: 1,
       speed: Math.random() * (options.maxSpeed - options.minSpeed) + options.minSpeed,
       distance: 0,
     };
+    if (!rafId) rafId = window.requestAnimationFrame(tick);
   };
 
   const scheduleSpawn = () => {
     window.clearTimeout(spawnTimeout);
-    const options = getOptions();
     const delay = Math.random() * (options.maxDelay - options.minDelay) + options.minDelay;
     spawnTimeout = window.setTimeout(() => {
-      spawn();
+      if (!document.hidden) spawn();
       scheduleSpawn();
     }, delay);
-  };
-
-  const tick = () => {
-    if (star) {
-      const rad = (star.angle * Math.PI) / 180;
-      star.x += star.speed * Math.cos(rad);
-      star.y += star.speed * Math.sin(rad);
-      star.distance += star.speed;
-      star.scale = 1 + star.distance / 100;
-
-      if (star.x < -20 || star.x > width + 20 || star.y < -20 || star.y > height + 20) {
-        star = null;
-      }
-    }
-    renderStar();
-    rafId = window.requestAnimationFrame(tick);
   };
 
   resize();
   spawn();
   scheduleSpawn();
-  rafId = window.requestAnimationFrame(tick);
 
   window.addEventListener('resize', resize, { passive: true });
   window.addEventListener('load', resize, { passive: true });
@@ -318,7 +355,6 @@ function initShootingStars(
   const shell = getSiteShell(host);
   const ro = shell ? new ResizeObserver(resize) : null;
   ro?.observe(shell!);
-  if (document.body) ro?.observe(document.body);
 
   return () => {
     window.cancelAnimationFrame(rafId);
@@ -326,7 +362,7 @@ function initShootingStars(
     window.removeEventListener('resize', resize);
     window.removeEventListener('load', resize);
     ro?.disconnect();
-    clearRect();
+    rect.remove();
   };
 }
 
