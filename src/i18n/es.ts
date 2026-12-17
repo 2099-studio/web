@@ -12,7 +12,7 @@ const es: SiteContent = {
     industries: 'Industrias',
     pricing: 'Pricing',
     works: 'Proyectos',
-    studio: 'Studio',
+    studio: 'Estudio',
     contact: 'Start',
   },
   locale: {

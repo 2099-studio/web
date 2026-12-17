@@ -13,7 +13,7 @@ const homePath = localePath(locale, '', import.meta.env.BASE_URL);
 
 const navLinks = [
   { href: '#servicios', label: t.nav.services },
-  { href: '#industrias', label: t.nav.industries },
+  { href: '#works', label: t.nav.works },
   { href: '#studio', label: t.nav.studio },
 ];
 ---
@@ -94,20 +94,21 @@ const navLinks = [
     height: var(--header-height, 72px);
   }
 
+  /* Figma 1083:326 — nav on the left, 2099.studio logo centered, EN + theme on the right */
   .header__logo {
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
-    grid-column: 1;
+    grid-column: 2;
     grid-row: 1;
-    justify-self: start;
+    justify-self: center;
     z-index: 2;
   }
 
   .header__nav {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 1;
-    justify-self: center;
+    justify-self: start;
     min-width: 0;
     z-index: 1;
   }
@@ -300,6 +301,7 @@ const navLinks = [
   }
 
   @media (min-width: 1024px) {
+    .header__ctas,
     .header__toggle,
     .header__mobile {
       display: none !important;
@@ -326,6 +328,11 @@ const navLinks = [
     .header__inner {
       grid-template-columns: 1fr auto;
       column-gap: 12px;
+    }
+
+    .header__logo {
+      grid-column: 1;
+      justify-self: start;
     }
 
     .header__nav,

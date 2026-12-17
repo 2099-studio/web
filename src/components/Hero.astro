@@ -85,72 +85,84 @@ const marqueeItems = Array.from({ length: 6 });
         </p>
       </div>
 
+      <div class="hero__chat-wrap" id="hero-chat" data-hero-chat-wrap>
+        <div class="hero-chat" data-hero-chat>
+          <div class="hero-chat__tabbar">
+            <span class="hero-chat__tab">
+              <span class="hero-chat__tab-dot" aria-hidden="true"></span>
+              {locale === 'es' ? 'Nuevo proyecto' : 'New project'}
+            </span>
+            <button class="hero-chat__close" type="button" data-hero-chat-close aria-label={locale === 'es' ? 'Cerrar chat' : 'Close chat'}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div
+            class="hero-chat__thread"
+            data-hero-chat-messages
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions"
+          ></div>
+
+          <div class="hero-chat__suggestions" data-hero-chat-suggestions hidden>
+            <div class="hero-chat__suggestions-list"></div>
+          </div>
+
+          <form class="hero-chat__panel" data-hero-chat-form>
+            <div class="hero-chat__file" data-hero-chat-file hidden>
+              <span class="hero-chat__file-name" data-hero-chat-file-name></span>
+              <button class="hero-chat__file-remove" type="button" data-hero-chat-file-remove aria-label={chat.removeFileAria}>
+                ×
+              </button>
+            </div>
+
+            <textarea
+              class="hero-chat__input"
+              name="message"
+              data-hero-chat-input
+              rows="1"
+              placeholder={chat.inputPlaceholder}
+              autocomplete="off"
+              required
+            ></textarea>
+
+            <span class="hero-chat__counter" data-hero-chat-counter hidden aria-live="polite">0/400</span>
+
+            <div class="hero-chat__input-row">
+              <div class="hero-chat__utilities">
+                <button class="hero-chat__attach" type="button" data-hero-chat-attach aria-label={chat.attachAria}>
+                  <span class="hero-chat__attach-icon" aria-hidden="true"></span>
+                </button>
+                <input
+                  type="file"
+                  data-hero-chat-file-input
+                  hidden
+                  accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,application/pdf,image/jpeg,image/png,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                />
+                <button class="hero-chat__send" type="submit" aria-label={chat.sendAria}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M12 5v14M6 11l6-6 6 6"
+                      stroke="currentColor"
+                      stroke-width="2.25"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
       <div class="hero__actions" data-hero-content>
         <a class="btn-figma-primary" href="#hero-chat" aria-controls="hero-chat" aria-expanded="false" data-hero-chat-open>
           {t.hero.ctaWorks}
         </a>
         <a class="btn-figma-secondary" href="#pricing">{t.hero.ctaContact}</a>
-      </div>
-    </div>
-
-    <div class="hero__chat-wrap" id="hero-chat" data-hero-chat-wrap>
-      <div class="hero-chat" data-hero-chat>
-        <div
-          class="hero-chat__thread"
-          data-hero-chat-messages
-          role="log"
-          aria-live="polite"
-          aria-relevant="additions"
-        ></div>
-
-        <div class="hero-chat__suggestions" data-hero-chat-suggestions hidden>
-          <div class="hero-chat__suggestions-list"></div>
-        </div>
-
-        <form class="hero-chat__panel" data-hero-chat-form>
-          <div class="hero-chat__file" data-hero-chat-file hidden>
-            <span class="hero-chat__file-name" data-hero-chat-file-name></span>
-            <button class="hero-chat__file-remove" type="button" data-hero-chat-file-remove aria-label={chat.removeFileAria}>
-              ×
-            </button>
-          </div>
-
-          <textarea
-            class="hero-chat__input"
-            name="message"
-            data-hero-chat-input
-            rows="1"
-            placeholder={chat.inputPlaceholder}
-            autocomplete="off"
-            required
-          ></textarea>
-
-          <span class="hero-chat__counter" data-hero-chat-counter hidden aria-live="polite">0/400</span>
-
-          <div class="hero-chat__input-row">
-            <div class="hero-chat__utilities">
-              <button class="hero-chat__attach" type="button" data-hero-chat-attach aria-label={chat.attachAria}>
-                <span class="hero-chat__attach-icon" aria-hidden="true"></span>
-              </button>
-              <input
-                type="file"
-                data-hero-chat-file-input
-                hidden
-                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,application/pdf,image/jpeg,image/png,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              />
-              <button class="hero-chat__send" type="submit" aria-label={chat.sendAria}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path
-                    d="M12 5v14M6 11l6-6 6 6"
-                    stroke="currentColor"
-                    stroke-width="2.25"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"></path>
-                </svg>
-              </button>
-            </div>
-          </div>
-        </form>
       </div>
     </div>
   </div>
@@ -421,9 +433,63 @@ const marqueeItems = Array.from({ length: 6 });
     }
   }
 
-  /* Chat: hidden until START (or any #hero-chat link) opens it */
-  .hero__chat-wrap:not(.is-open):not(:target) {
+  /* Chat: hidden until START (or any #hero-chat link) opens it. While open it
+     takes the place of the title and lead, with START / GO below it, and it
+     closes like a tab (the title comes back). */
+  .hero__chat-wrap:not(.is-open) {
     display: none;
+  }
+
+  :global(.hero.is-chat-open) .hero__copy {
+    display: none;
+  }
+
+  .hero-chat__tabbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: calc(clamp(14px, 2vw, 18px) * -1) calc(clamp(14px, 2vw, 18px) * -1) 0;
+    padding: 8px 8px 8px 18px;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  }
+
+  .hero-chat__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+
+  .hero-chat__tab-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2b5fff;
+  }
+
+  .hero-chat__close {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .hero-chat__close:hover,
+  .hero-chat__close:focus-visible {
+    background: color-mix(in srgb, var(--color-border) 60%, transparent);
+    color: var(--color-text-primary);
   }
 
   .hero__chat-wrap.is-open {
@@ -446,13 +512,14 @@ const marqueeItems = Array.from({ length: 6 });
     max-width: calc(100% - var(--margin) * 2);
     position: relative;
     z-index: 1;
-    margin-top: var(--hero-gap-actions-chat);
+    margin-top: 0;
     margin-inline: auto;
     min-height: 0;
     scroll-margin-top: calc(var(--header-height) + 16px);
   }
 
   .hero-chat {
+    text-align: left;
     display: flex;
     flex-direction: column;
     gap: clamp(10px, 1.5vh, 14px);
